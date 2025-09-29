@@ -1,3 +1,5 @@
+server:
+  port: 8011
 spring:
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
@@ -13,6 +15,7 @@ spring:
       initialize-schema: "always"
     job:
       enabled: false
+      name: firstJob
 
   application:
     name: learn-spring-batch
@@ -31,3 +34,14 @@ logging:
     port: 5672
     username: guest
     password: guest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: batch-profiler
+
+
+batch:
+  profiler:
+    enabled: false

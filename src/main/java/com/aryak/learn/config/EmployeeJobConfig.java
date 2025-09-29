@@ -1,5 +1,6 @@
 package com.aryak.learn.config;
 
+import com.aryak.batchprofiler.BatchProfiler;
 import com.aryak.learn.model.Employee;
 import com.aryak.learn.model.EmployeeProcessed;
 import com.aryak.learn.processors.EmployeeEmailProcessor;
@@ -60,9 +61,10 @@ public class EmployeeJobConfig {
     }
 
     @Bean
-    public Job employeeJob(Step employeeStep) {
+    public Job employeeJob(Step employeeStep, BatchProfiler batchProfiler) {
         return new JobBuilder("employeeJob", jobRepository)
                 .start(employeeStep)
+                .listener(batchProfiler)
                 .build();
     }
 
@@ -72,12 +74,14 @@ public class EmployeeJobConfig {
                              PoiItemReader<Employee> excelReader,
                              JsonItemReader<Employee> jsonItemReader,
                              FlatFileItemReader<Employee> s3Reader,
-                             RabbitMqWriter rabbitMqWriter) {
+                             RabbitMqWriter rabbitMqWriter,
+                             BatchProfiler profiler) {
         return new StepBuilder("employeeStep", jobRepository)
                 .<Employee, EmployeeProcessed>chunk(10, platformTransactionManager)
                 .reader(employeeFlatFileItemReader)
                 .processor(compositeItemProcessor)
                 .writer(rabbitMqWriter)
+                .listener(profiler) // ✅ attach step listener here
                 .build();
     }
 
