@@ -95,11 +95,24 @@ public class EmployeeJobConfig {
 
     @Bean
     @StepScope
-    public FlatFileItemReader<Employee> employeeFlatFileItemReader(@Value("#{jobParameters['filePath']}") String filePath) {
+    public FlatFileItemReader<Employee> employeeFlatFileItemReader(
+            @Value("#{jobParameters['filePath']}") String filePath,
+            @Value("${batch.data.directory:classpath:}") String dataDirectory) {
 
-        String defaultPath = "/Users/aryak/Downloads/learn-spring-batch/src/main/resources/employees.csv";
         FlatFileItemReader<Employee> reader = new FlatFileItemReader<>();
-        reader.setResource(new FileSystemResource(filePath == null ? defaultPath : filePath));
+
+        // Use classpath resource if no file path provided
+        if (filePath == null || filePath.trim().isEmpty()) {
+            reader.setResource(new org.springframework.core.io.ClassPathResource("employees.csv"));
+        } else {
+            // Validate the file path to prevent path traversal
+            try {
+                com.aryak.learn.utils.FilePathValidator.validatePath(filePath);
+                reader.setResource(new FileSystemResource(filePath));
+            } catch (SecurityException e) {
+                throw new IllegalArgumentException("Invalid file path provided", e);
+            }
+        }
         reader.setLinesToSkip(0);
 
         // specify delimiter and fields
@@ -127,7 +140,7 @@ public class EmployeeJobConfig {
     public PoiItemReader<Employee> excelReader() {
         PoiItemReader<Employee> employeePoiItemReader = new PoiItemReader<>();
         employeePoiItemReader.setLinesToSkip(1);
-        employeePoiItemReader.setResource(new FileSystemResource("/Users/aryak/Downloads/learn-spring-batch/src/main/resources/employees.xlsx"));
+        employeePoiItemReader.setResource(new org.springframework.core.io.ClassPathResource("employees.xlsx"));
 
         // 2 different options
 
@@ -147,7 +160,7 @@ public class EmployeeJobConfig {
         return new JsonItemReaderBuilder<Employee>()
                 .name("jsonReader")
                 .jsonObjectReader(new JacksonJsonObjectReader<>(Employee.class))
-                .resource(new FileSystemResource("/Users/aryak/Downloads/learn-spring-batch/src/main/resources/employees.json"))
+                .resource(new org.springframework.core.io.ClassPathResource("employees.json"))
                 .build();
     }
 

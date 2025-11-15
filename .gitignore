@@ -31,3 +31,23 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Security - Sensitive Files ###
+.env
+*.key
+*.pem
+*.p12
+*.jks
+**/secrets/
+**/credentials/
+application-secrets.yml
+application-local.yml
+
+### Downloaded/Generated Files ###
+ftp-downloaded/
+output.csv
+*.log
+
+### OS Files ###
+.DS_Store
+Thumbs.db
