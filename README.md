@@ -498,12 +498,53 @@ java -version
 export JAVA_HOME=/path/to/jdk-25
 ```
 
+## Security
+
+### Environment Variables
+
+This project uses environment variables for sensitive configuration. Never commit credentials to version control!
+
+**Setup:**
+```bash
+cp .env.example .env
+# Edit .env with your actual credentials
+```
+
+**Required Variables:**
+- `DB_PASSWORD` - Database password
+- `RABBITMQ_PASSWORD` - RabbitMQ password
+- `FTP_PASSWORD` - FTP server password
+
+See `.env.example` for complete list.
+
+### Security Features
+
+- ✅ No hardcoded credentials
+- ✅ Path traversal protection
+- ✅ CSV injection prevention
+- ✅ Input validation
+- ✅ Secure actuator endpoints
+
+**Security Documentation:**
+- `SECURITY.md` - Detailed vulnerability report
+- `SECURITY_FIXES_SUMMARY.md` - Summary of implemented fixes
+
+### Security Best Practices
+
+1. Always use environment variables for credentials
+2. Never commit `.env` files
+3. Validate all file paths before processing
+4. Keep dependencies up to date
+5. Enable security scanning in CI/CD
+
 ## Additional Resources
 
 - [Spring Batch Documentation](https://docs.spring.io/spring-batch/reference/)
 - [Spring Boot Reference](https://docs.spring.io/spring-boot/reference/)
 - [Apache POI Guide](https://poi.apache.org/components/spreadsheet/)
 - [RabbitMQ Tutorials](https://www.rabbitmq.com/tutorials)
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [Spring Security Reference](https://docs.spring.io/spring-security/reference/)
 
 ## Contributing
 
