@@ -18,19 +18,27 @@ public class FtpJobLauncher {
 
     private final Job employeeJob;
 
-    public FtpJobLauncher(final JobLauncher jobLauncher, final Job employeeJob) {
+    private final Job personJob;
+
+    public FtpJobLauncher(final JobLauncher jobLauncher, final Job employeeJob, Job personJob) {
         this.jobLauncher = jobLauncher;
         this.employeeJob = employeeJob;
+        this.personJob = personJob;
     }
 
     @ServiceActivator(inputChannel = "ftpChannel")
     public void triggerBatchJob(File file) throws Exception {
         log.info("=== FTP File Downloaded ===");
         log.info("File name: '{}', path: '{}', size: {} bytes", file.getName(), file.getAbsolutePath(), file.length());
+
+
         JobParametersBuilder jobParamsBuilder = new JobParametersBuilder();
         jobParamsBuilder.addJobParameter("filePath", file.getAbsolutePath(), String.class);
         jobParamsBuilder.addJobParameter("jobRun", LocalDateTime.now(), LocalDateTime.class);
         jobLauncher.run(employeeJob, jobParamsBuilder.toJobParameters());
+        jobLauncher.run(personJob, jobParamsBuilder.toJobParameters());
+
+
     }
 
 }

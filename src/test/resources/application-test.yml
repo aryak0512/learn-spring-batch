@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb
+    username: sa
+    password:
+  batch:
+    jdbc:
+      initialize-schema: always
+    job:
+      enabled: false
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+batch:
+  profiler:
+    enabled: false
+
+ftp:
+  host: localhost
+  port: 21
+  username: test
+  password: test
+
+logging:
+  level:
+    com.aryak.learn: DEBUG
+    org.springframework.batch: INFO

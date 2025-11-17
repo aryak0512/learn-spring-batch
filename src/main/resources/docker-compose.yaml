@@ -5,7 +5,6 @@ services:
 
   db:
     image: mysql
-    restart: always
     expose:
       - '3306'
     ports:
@@ -14,6 +13,23 @@ services:
       MYSQL_ROOT_PASSWORD: 'example'
       MYSQL_DATABASE: 'learn-batch'
       MYSQL_ROOT_HOST: '%'
+    profiles:
+      - mysql
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  sqlserver:
+    image: mcr.microsoft.com/azure-sql-edge
+    hostname: sqlserver
+    ports:
+      - '1433:1433'
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_SA_PASSWORD: 'YourStrong@Passw0rd'
+    profiles:
+      - sqlserver
+    volumes:
+      - sqlserver-data:/var/opt/mssql
 
   ftp-server:
     image: stilliard/pure-ftpd
@@ -26,3 +42,16 @@ services:
       FTP_USER_HOME: /home/demo
     volumes:
       - ./ftp-data:/home/demo  # local folder maps to FTP user home
+
+  rabbitmq:
+    image: rabbitmq:3.13-management   # includes the web UI
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # management UI http://localhost:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+volumes:
+  mysql-data:
+  sqlserver-data:

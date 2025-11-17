@@ -1,9 +1,11 @@
+server:
+  port: 8011
 spring:
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3307/learn-batch?useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: example
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    url: jdbc:sqlserver://localhost:1433;databaseName=learn-batch;encrypt=true;trustServerCertificate=true
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:YourStrong@Passw0rd}
     jpa:
       hibernate:
         ddl-auto: update
@@ -13,6 +15,7 @@ spring:
       initialize-schema: "always"
     job:
       enabled: false
+      name: firstJob
 
   application:
     name: learn-spring-batch
@@ -25,3 +28,30 @@ logging:
     org.springframework.integration: DEBUG
     org.springframework.integration.ftp: DEBUG
     org.apache.commons.net.ftp: DEBUG
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+
+
+batch:
+  profiler:
+    enabled: false
+
+ftp:
+  host: ${FTP_HOST:localhost}
+  port: ${FTP_PORT:21}
+  username: ${FTP_USERNAME:demo}
+  password: ${FTP_PASSWORD:demo123}

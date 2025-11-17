@@ -1,5 +1,6 @@
 package com.aryak.learn.config;
 
+import com.aryak.batchprofiler.BatchProfiler;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -24,16 +25,18 @@ public class JobConfig {
     }
 
     @Bean
-    public Job firstJob(Step step1, Step step2) {
+    public Job firstJob(Step step1, Step step2, BatchProfiler profiler) {
         return new JobBuilder("job1", jobRepository)
+                .listener(profiler)
                 .start(step1)
                 .next(step2)
                 .build();
     }
 
     @Bean
-    public Step step1() {
+    public Step step1(BatchProfiler profiler) {
         return new StepBuilder("step1", jobRepository)
+                .listener(profiler)
                 .tasklet((contribution, chunkContext) -> {
                     System.out.println("Tasklet got executed!");
                     return RepeatStatus.FINISHED;
@@ -42,8 +45,9 @@ public class JobConfig {
     }
 
     @Bean
-    public Step step2() {
+    public Step step2(BatchProfiler profiler) {
         return new StepBuilder("step2", jobRepository)
+                .listener(profiler)
                 .tasklet((contribution, chunkContext) -> {
                     System.out.println("Step 2 got executed!");
                     return RepeatStatus.FINISHED;
